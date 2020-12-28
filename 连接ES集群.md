@@ -45,3 +45,24 @@ ClusterRouter router = ClusterRouter.weighted(clusters);
 Cluster cluster = Cluster.simple("127.0.0.1", 9200);
 ClusterRouter router = ClusterRouter.single(cluster);
 ```
+## 创建cluster对象
+
+集群的加载通过SPI方式。
+
+```java
+@AutoService(ClusterRouterProvider.class)
+public class SampleClusterRouterProvider implements ClusterRouterProvider {
+    public static final String SAMPLE_CLUSTER_NAME = "sampleCluster";
+
+    @Override
+    public ClusterRouter getClusterRouter(String name) {
+        if (SAMPLE_CLUSTER_NAME.equalsIgnoreCase(name)) {
+            Cluster cluster = Cluster.simple("127.0.0.1", 9200, Credentials.basic("admin", "123456"));
+            ClusterRouter clusterRouter = ClusterRouter.single(cluster);
+            return clusterRouter;
+        } else {
+            return null;
+        }
+    }
+}
+```
